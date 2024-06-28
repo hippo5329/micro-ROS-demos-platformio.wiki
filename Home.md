@@ -8,38 +8,83 @@ The rclc/platformio/platformio.ini file, copied from micro_ros_platformio/ci, co
 
 Both serial and wifi transport are supported on esp32. On the other platforms, only serial transport is supported. With serial transport, the serial port is occupied by micro-ROS and the printf() output is not available. For best result, use wifi transport on esp32.
 
-Supported boards: portenta_h7_m7, teensy41, teensy40, teensy36, teensy35, teensy31, due, zero, olimex_e407, esp32, nanorp2040connect, pico.
-
 Limitations: Reconnection is not supported as in upstream.
 
-## Install Platformio
+## Supported boards
+
+portenta_h7_m7, teensy41, teensy40, teensy36, teensy35, teensy31, due, zero, olimex_e407, esp32, nanorp2040connect, pico.
+
+## Supported ROS and Linux distributions
+
+- rolling -- ubuntu 24.04
+- jazzy -- ubuntu 24.04
+- iron -- ubuntu 22.04
+- humble -- ubuntu 22.04 - Recommended
+- (foxy EOL) -- (ubuntu 20.04 EOL)
+
+## Install the software
+
+### Prepare
+
+Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
 
     sudo apt remove brltty -y
     sudo apt install python3-venv build-essential cmake git curl -y
 
-    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
-    python3 get-platformio.py
+### Install ROS2
 
-    echo "PATH="$PATH:$HOME/.platformio/penv/bin"" >> ~/.bashrc
+Install ROS2. Make sure the ROS2 setup is sourced.
+
+Replace "humble" with the ROS distro you will use.
+
+    sudo apt update && sudo apt install -y curl
+    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+    sudo apt update
+    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
+    sudo apt update
+    sudo rosdep init
+    rosdep update
+    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
     source ~/.bashrc
 
+### Build micro-ROS agent
+
+As we do not use micro_ros_setup to build firmware, we do not need to install micro_ros_setup. We can build micro-ROS agent without micro_ros_setup.
+
+    mkdir ~/uros_ws/src -p
+    cd ~/uros_ws/src
+    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro-ROS-Agent.git
+    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro_ros_msgs.git
+    cd ..
+    rosdep update
+    rosdep install --from-paths src --ignore-src -r -y
+    colcon build
+    echo "source $HOME/uros_ws/install/setup.bash" >> ~/.bashrc
+    source ~/.bashrc
+
+### Install Platformio and udev rules
+
+    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
+    python3 get-platformio.py
+    echo "PATH="$PATH:$HOME/.platformio/penv/bin"" >> ~/.bashrc
+    source ~/.bashrc
     curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
     sudo service udev restart
     sudo usermod -a -G dialout $USER
     sudo usermod -a -G plugdev $USER
 
-## Clone this repository
+### Clone demos repository
 
     git clone https://github.com/hippo5329/micro-ROS-demos-platformio.git
-    cd micro-ROS-demos-platformio
 
-The demonstrations packages are located in this rclc directory.
+The demonstrations packages are located in the rclc subdirectory.
 
 ## Serial transport
 
 Take int32_publisher as an example, build and upload to esp32.
 
-    cd rclc/int32_publisher
+    cd micro-ros-demos-platformio/rclc/int32_publisher
     pio run -e esp32 -t upload
 
 Then connect to micro-ROS serial agent.
@@ -106,7 +151,7 @@ Update rclc/platformio/platformio.ini with agent ip (ie. your computer's ip) and
 
 Take int32_publisher as an example, build and upload to esp32.
 
-    cd rclc/int32_publisher
+    cd micro-ros-demos-platformio/rclc/int32_publisher
     pio run -e esp32_wifi -t upload
 
 Run device monitor to view the serial output.
@@ -149,7 +194,7 @@ The default [micro-ROS middleware configuration](https://micro.ros.org/docs/tuto
                 "-DRMW_UXRCE_MAX_CLIENTS=1",
                 "-DRMW_UXRCE_MAX_HISTORY=4",
 
-Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at firmware/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in platformio.ini. Then clean and rebuld the micro-ROS lib with "pio run -e esp32 -t clean_microros" "pio run -e esp32 -t upload".
+Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at micro-ros-demos-platformio/rclc/platformio/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in micro-ros-demos-platformio/rclc/platformio/platformio.ini. Then clean and build the micro-ROS lib with "pio run -e <your_board> -t clean_microros" "pio run -e <your_board> -t upload". esp32 and esp32_wifi have this meta enabled already.
 
     {
         "names": {
@@ -170,7 +215,9 @@ Each ros2 action server needs three services. To run ros2 action servers, you wi
 
 ## Add two int service demo
 
-Uncomment the line "#define ADDTWO_SERVICE" in board configuration file.
+    cd micro-ros-demos-platformio/rclc/addtwoints_server
+
+Build, upload and connect to micro-ROS agent as before. Open another terminal to call the service.
 
     ros2 service call <service_name> <service_type> <arguments>
     ros2 interface show <type_name>
@@ -210,7 +257,9 @@ Uncomment the line "#define ADDTWO_SERVICE" in board configuration file.
 
 ## Fibonacci action server demo
 
-Uncomment the line "#define FIBONACCI_SERVER" in board configuration file.
+    cd micro-ros-demos-platformio/rclc/fibonacci_action_server
+
+Build, upload and connect to micro-ROS agent as before. Open another terminal to call the service.
 
     ros2 action send_goal <action_name> <action_type> <values>
 
