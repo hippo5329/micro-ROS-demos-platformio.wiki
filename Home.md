@@ -224,32 +224,23 @@ Build, upload and connect to micro-ROS agent as before. Open another terminal to
 
     ros2 service call /addtwoints example_interfaces/srv/AddTwoInts "{ a: 12, b: 13 }"
 
-    ubuntu@cc187:~$ ros2 node info /esp32
-    /esp32
+    ubuntu@better-snipe:~$ ros2 node list
+    /add_twoints_client_rclc
+
+    ubuntu@better-snipe:~$ ros2 node info /add_twoints_client_rclc
+    /add_twoints_client_rclc
     Subscribers:
-        /cmd_vel: geometry_msgs/msg/Twist
     Publishers:
-        /battery: sensor_msgs/msg/BatteryState
-        /imu/data: sensor_msgs/msg/Imu
-        /odom/unfiltered: nav_msgs/msg/Odometry
     Service Servers:
         /addtwoints: example_interfaces/srv/AddTwoInts
     Service Clients:
-
     Action Servers:
-
     Action Clients:
 
-    ubuntu@cc187:~$ ros2 service list -t
+    ubuntu@better-snipe:~$ ros2 service list -t
     /addtwoints [example_interfaces/srv/AddTwoInts]
 
-    ubuntu@cc187:~$ ros2 interface show example_interfaces/srv/AddTwoInts
-    int64 a
-    int64 b
-    ---
-    int64 sum
-
-    ubuntu@cc187:~$ ros2 service call /addtwoints example_interfaces/srv/AddTwoInts "{ a: 12, b: 23 }"
+    ubuntu@better-snipe:~$ ros2 service call /addtwoints example_interfaces/srv/AddTwoInts "{ a: 12, b: 23 }"
     requester: making request: example_interfaces.srv.AddTwoInts_Request(a=12, b=23)
 
     response:
