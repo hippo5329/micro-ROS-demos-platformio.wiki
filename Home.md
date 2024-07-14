@@ -2,77 +2,9 @@
 
 This repository ports the upstream micro_ros_demos packages to platformio to run on a real micro-controller, such as esp32 teensy and pico.
 
-## Implementation
+## Install software tools
 
-The rclc/platformio/platformio.ini file, copied from micro_ros_platformio/ci, contains common platformio project configuration for various platforms. The rclc/platformio/src/setup.cpp file contains common arduino setup() and loop(). The micro-ROS transport initialization is handled in setup(). Every project in the demonstrations sources this project setup. The original main() in the project is renamed to rmain() as main() is used by most arduino core libraries. Then platformio/arduino related stuff is added. Modification to original source is minimized to keep the changes clean.
-
-Both serial and wifi transport are supported on esp32. On the other platforms, only serial transport is supported. With serial transport, the serial port is occupied by micro-ROS and the printf() output is not available. For best result, use wifi transport on esp32.
-
-Limitations: Reconnection is not supported as in upstream.
-
-## Supported boards
-
-portenta_h7_m7, teensy41, teensy40, teensy36, teensy35, teensy31, due, zero, olimex_e407, esp32, nanorp2040connect, pico.
-
-## Supported ROS and Linux distributions
-
-- rolling -- ubuntu 24.04
-- jazzy -- ubuntu 24.04
-- iron -- ubuntu 22.04
-- humble -- ubuntu 22.04 - Recommended
-- (foxy EOL) -- (ubuntu 20.04 EOL)
-
-## Install the software
-
-### Prepare
-
-Install essential build tools. Remove brltty package which interferes with CH340 USB serial on some esp32 boards.
-
-    sudo apt remove brltty -y
-    sudo apt install python3-venv build-essential cmake git curl -y
-
-### Install ROS2
-
-Install ROS2. Make sure the ROS2 setup is sourced.
-
-Replace "humble" with the ROS distro you will use.
-
-    sudo apt update && sudo apt install -y curl
-    sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
-    sudo apt update
-    sudo apt install -y ros-humble-desktop ros-dev-tools python3-colcon-common-extensions python3-pip
-    sudo apt update
-    sudo rosdep init
-    rosdep update
-    echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
-    source ~/.bashrc
-
-### Build micro-ROS agent
-
-As we do not use micro_ros_setup to build firmware, we do not need to install micro_ros_setup. We can build micro-ROS agent without micro_ros_setup.
-
-    mkdir ~/uros_ws/src -p
-    cd ~/uros_ws/src
-    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro-ROS-Agent.git
-    git clone -b $ROS_DISTRO https://github.com/micro-ROS/micro_ros_msgs.git
-    cd ..
-    rosdep update
-    rosdep install --from-paths src --ignore-src -r -y
-    colcon build
-    echo "source $HOME/uros_ws/install/setup.bash" >> ~/.bashrc
-    source ~/.bashrc
-
-### Install Platformio and udev rules
-
-    curl -fsSL -o get-platformio.py https://raw.githubusercontent.com/platformio/platformio-core-installer/master/get-platformio.py
-    python3 get-platformio.py
-    echo "PATH="$PATH:$HOME/.platformio/penv/bin"" >> ~/.bashrc
-    source ~/.bashrc
-    curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/system/99-platformio-udev.rules | sudo tee /etc/udev/rules.d/99-platformio-udev.rules
-    sudo service udev restart
-    sudo usermod -a -G dialout $USER
-    sudo usermod -a -G plugdev $USER
+Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_platformio/wiki#install-the-software-tools) to install software tools.
 
 ### Clone demos repository
 
@@ -89,7 +21,7 @@ Take int32_publisher as an example, build and upload to esp32.
 
 Then connect to micro-ROS serial agent.
 
-    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 115200
+    ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyUSB0 --baudrate 921600
 
 Screen output after connect.
 
@@ -156,7 +88,7 @@ Take int32_publisher as an example, build and upload to esp32.
 
 Run device monitor to view the serial output.
 
-    pio run device monitor -e esp32_wifi -p /dev/ttyUSB0 -b 115200
+    pio run device monitor -e esp32_wifi -p /dev/ttyUSB0 -b 921600
 
 Then open another terminal to run micro-ROS wifi agent.
 
@@ -180,6 +112,14 @@ Screen output from device monitor after connected to agent.
     Sent: 2
 
 Open another terminal to check the publisher node and topic as it was in serial transport.
+
+## Implementation
+
+The rclc/platformio/platformio.ini file, copied from micro_ros_platformio/ci, contains common platformio project configuration for various platforms. The rclc/platformio/src/setup.cpp file contains common arduino setup() and loop(). The micro-ROS transport initialization is handled in setup(). Every project in the demonstrations sources this project setup. The original main() in the project is renamed to rmain() as main() is used by most arduino core libraries. Then platformio/arduino related stuff is added. Modification to original source is minimized to keep the changes clean.
+
+Both serial and wifi transport are supported on esp32. On the other platforms, only serial transport is supported. With serial transport, the serial port is occupied by micro-ROS and the printf() output is not available. For best result, use wifi transport on esp32.
+
+Limitations: Reconnection is not supported as in upstream.
 
 ## Increase middleware memory allocation
 
