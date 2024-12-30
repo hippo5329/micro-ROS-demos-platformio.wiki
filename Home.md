@@ -16,7 +16,7 @@ The demonstrations packages are located in the rclc subdirectory.
 
 Take int32_publisher as an example, build and upload to esp32.
 
-    cd micro-ros-demos-platformio/rclc/int32_publisher
+    cd micro-ROS-demos-platformio/rclc/int32_publisher
     pio run -e esp32 -t upload
 
 Then connect to micro-ROS serial agent.
@@ -83,7 +83,7 @@ Update rclc/platformio/platformio.ini with agent ip (ie. your computer's ip) and
 
 Take int32_publisher as an example, build and upload to esp32.
 
-    cd micro-ros-demos-platformio/rclc/int32_publisher
+    cd micro-ROS-demos-platformio/rclc/int32_publisher
     pio run -e esp32_wifi -t upload
 
 Run device monitor to view the serial output.
@@ -134,7 +134,7 @@ The default [micro-ROS middleware configuration](https://micro.ros.org/docs/tuto
                 "-DRMW_UXRCE_MAX_CLIENTS=1",
                 "-DRMW_UXRCE_MAX_HISTORY=4",
 
-Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at micro-ros-demos-platformio/rclc/platformio/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in micro-ros-demos-platformio/rclc/platformio/platformio.ini. Then clean and build the micro-ROS lib with "pio run -e <your_board> -t clean_microros" "pio run -e <your_board> -t upload". esp32 and esp32_wifi have this meta enabled already.
+Each ros2 action server needs three services. To run ros2 action servers, you will need to increase middle ware configuration with custom meta. There is a sample meta at micro-ROS-demos-platformio/rclc/platformio/action.meta. You may add this with "board_microros_user_meta = action.meta" to board configuration in micro-ROS-demos-platformio/rclc/platformio/platformio.ini. Then clean and build the micro-ROS lib with "pio run -e <your_board> -t clean_microros" "pio run -e <your_board> -t upload". esp32 and esp32_wifi have this meta enabled already.
 
     {
         "names": {
@@ -155,7 +155,7 @@ Each ros2 action server needs three services. To run ros2 action servers, you wi
 
 ## Add two int service demo
 
-    cd micro-ros-demos-platformio/rclc/addtwoints_server
+    cd micro-ROS-demos-platformio/rclc/addtwoints_server
 
 Build, upload and connect to micro-ROS agent as before. Open another terminal to call the service.
 
@@ -188,7 +188,7 @@ Build, upload and connect to micro-ROS agent as before. Open another terminal to
 
 ## Fibonacci action server demo
 
-    cd micro-ros-demos-platformio/rclc/fibonacci_action_server
+    cd micro-ROS-demos-platformio/rclc/fibonacci_action_server
 
 Build, upload and connect to micro-ROS agent as before. Open another terminal to call the service.
 
