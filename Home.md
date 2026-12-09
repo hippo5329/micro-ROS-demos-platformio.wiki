@@ -12,6 +12,42 @@ Follow this [guide](https://github.com/hippo5329/micro_ros_arduino_examples_plat
 
 The demonstrations packages are located in the rclc subdirectory.
 
+> **Library fork:** These demos use [`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio), which supports ROS 2 Humble, Jazzy, Kilted, Lyrical, and Rolling, ESP32 Arduino core 3.x, and native Linux Sim MCU (`[env:sim_mcu]`).
+
+## MCU memory and kernel limits
+
+Not all MCUs can run every demo due to RAM and RTOS/kernel constraints:
+
+| Demo category | Examples | Bare-metal MCUs (`pico`, `pico2`, `teensy41`, `olimex_e407`) | Low-RAM MCUs (`due`, `zero`, `teensy3x`, `nanorp2040connect`) | `esp32` (FreeRTOS) | `sim_mcu` (Linux) |
+| --- | --- | :---: | :---: | :---: | :---: |
+| Basic pub/sub & timers | `int32_publisher`, `int32_subscriber`, `string_publisher`, `ping_pong`, `ping_uros_agent`, `epoch_synchronization` | Yes | Yes (simple ones) | Yes | Yes (live CI) |
+| Multi-node / multi-entity | `int32_multinode`, `int32_publisher_subscriber`, `int32_multiserial_publisher` | Yes | Limited by RMW pool | Yes | Yes (live CI) |
+| Custom/complex messages | `complex_msg_publisher`, `complex_msg_subscriber`, `static_type_handling` | Yes | RAM-dependent | Yes | Yes (live CI) |
+| Services & parameters | `addtwoints_server`, `addtwoints_client`, `parameter_server` | Requires `action.meta` (5 services for parameter server) | Usually too tight on RAM | Yes (`action.meta`) | Yes (live CI) |
+| Actions & multithreading (`pthread`) | `fibonacci_action_server`, `fibonacci_action_client`, `multithread_publisher_subscriber` | **No** (no `pthread`) | **No** (no `pthread`) | Yes (FreeRTOS `pthread` + `action.meta`) | Yes (live CI) |
+| Agent autodiscovery | `autodiscover_agent` | Requires `RMW_UXRCE_TRANSPORT=udp` | Requires `udp` | Yes (with `udp` meta) | N/A (uses `custom` transport) |
+
+## Sim MCU (run on Linux without hardware)
+
+All 19 applicable `rclc` demos can be built and run natively on Linux using `[env:sim_mcu]` (`platform = native` in [`hippo5329/micro_ros_platformio`](https://github.com/hippo5329/micro_ros_platformio)), speaking UDP4 to a real `micro_ros_agent`:
+
+```bash
+# 1. Build the native host micro-ROS client workspace once (in a ROS 2 Jazzy environment)
+cd micro-ROS-demos-platformio
+./rclc/sim_mcu/build_client_ws.sh /tmp/sim_mcu_ws jazzy
+
+# 2. Build a demo
+cd rclc/int32_publisher
+SIM_MCU_WS=/tmp/sim_mcu_ws ROS_DISTRO=jazzy pio run -e sim_mcu
+
+# 3. Run micro-ROS agent (Terminal 1) and Sim MCU binary (Terminal 2)
+ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888
+./.pio/build/sim_mcu/program
+
+# Or run the full automated build + live verification suite:
+SIM_MCU_WS=/tmp/sim_mcu_ws ./rclc/sim_mcu/test_sim_mcu.sh
+```
+
 ## Serial transport
 
 Take int32_publisher as an example, build and upload to esp32.
